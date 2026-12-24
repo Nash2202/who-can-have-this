@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who can have this?</title>
+<meta name="description" content="Type a food and see whether your dog, cat, chickens or tortoise can have it. UK answers, with where each one came from.">
+<meta name="theme-color" content="#0f5c6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:Rubik;src:url(fonts/rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0b2229);--ink:light-dark(#10262c,#eaf4f6);--soft:light-dark(#4f666d,#a3bcc3);--line:light-dark(#d9e4e7,#1f3f49);--field:light-dark(#edf4f5,#143039);--top:light-dark(#0f5c6e,#0c4654);
+--yes:#1f7a43;--some:#ffcf4d;--no:#c4402f;--never:#7a0d12;--unk:light-dark(#d9dadd,#5b626d);--unkink:light-dark(#25282e,#fff)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.42 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;background:var(--field);padding:0 16px;font-weight:500;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:900px;margin:auto;padding-inline:max(16px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#hero{background:var(--top);color:#fff;padding-top:20px;overflow:hidden}
+h1{font-size:clamp(31px,8.7vw,54px);font-weight:700;line-height:1.05;letter-spacing:-.025em}
+#line{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:560px;margin-top:14px}
+#line svg{display:block;width:100%}
+#find{position:sticky;top:0;z-index:5;background:var(--top);padding-block:12px}
+#find form{position:relative}
+#q{width:100%;height:54px;border:0;border-radius:12px;background:light-dark(#fff,#0b2229);padding:0 56px 0 16px;font-size:18px;color:var(--ink)}
+#q:focus-visible{outline-color:#ffcf4d}
+#x{position:absolute;right:5px;top:5px;width:44px;padding:0;background:none;font-size:26px;line-height:1;color:var(--soft)}
+
+#answer h2{font-size:clamp(26px,7vw,38px);font-weight:700;letter-spacing:-.02em;line-height:1.08;padding-block:16px 12px}
+#help{display:block;background:var(--never);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:15px}
+#help a{font-weight:700;white-space:nowrap}
+#bands{display:grid}
+.band{display:grid;grid-template-columns:clamp(104px,31vw,150px) minmax(0,1fr);gap:14px;align-items:end;min-height:126px;padding:0 max(16px,3vw);color:#fff;overflow:hidden}
+.band svg{display:block;width:100%;margin-top:14px}
+.band>div{align-self:center;padding-block:14px}
+.band h3{font-size:15px;font-weight:500;line-height:1.2}
+.band strong{display:block;font-size:clamp(25px,7.2vw,34px);font-weight:700;line-height:1.05;letter-spacing:-.02em;margin-block:2px 5px}
+.band p{font-size:15px;line-height:1.35}
+.band .src{font-size:13px;margin-top:5px;opacity:.9}
+.yes{background:var(--yes)}.some{background:var(--some);color:#2a1d00}.no{background:var(--no)}.never{background:var(--never)}.unk{background:var(--unk);color:var(--unkink)}
+.band.no+.no,.band.never+.never,.band.yes+.yes,.band.some+.some,.band.unk+.unk{border-top:2px solid var(--bg)}
+@media(min-width:760px){#bands{grid-template-columns:1fr 1fr;gap:12px;max-width:900px;margin:auto;padding-inline:max(16px,3vw)}.band{border-radius:16px;border:0!important;padding:0 18px}}
+
+main{padding-block:16px 60px}
+main>h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin-block:10px 6px}
+#tabs{display:flex;gap:8px;overflow-x:auto;margin-inline:calc(-1*max(16px,3vw));padding:2px max(16px,3vw) 8px;scrollbar-width:none}
+#tabs button{flex:none;border-radius:22px}
+#tabs [aria-pressed=true]{background:var(--top);color:#fff}
+#chart{width:100%;border-collapse:collapse}
+#chart th{font-weight:400;text-align:left;padding:0}
+#chart thead svg{display:block;width:34px;margin:auto}
+#chart thead th{padding-block:6px;vertical-align:bottom}
+#chart .c{width:46px;text-align:center;padding:5px 2px}
+#chart tr+tr,#chart tbody tr{border-top:1px solid var(--line)}
+#chart button{width:100%;min-height:50px;background:none;border-radius:4px;text-align:left;padding:6px 8px 6px 0;font-weight:500;line-height:1.25}
+.k{display:grid;place-items:center;width:38px;height:32px;margin:auto;border-radius:8px;font-weight:700;font-size:18px;color:#fff}
+.k svg{width:18px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.k.some{color:#2a1d00}.k.unk{color:var(--unkink)}
+#key{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;font-size:14px;color:var(--soft)}
+#key span{display:flex;align-items:center;gap:7px}#key .k{width:28px;height:24px;font-size:14px;border-radius:6px}#key .k svg{width:13px}
+#none{padding:22px 0;font-size:17px}
+footer{margin-top:34px;font-size:14px;color:var(--soft)}
+footer p+p,footer details{margin-top:10px}
+#mine{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+#mine button{display:flex;align-items:center;gap:8px;padding:0 14px 0 8px;color:var(--ink)}#mine svg{width:36px}
+#mine [aria-pressed=false]{opacity:.45;text-decoration:line-through}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500;color:var(--ink)}
+footer ul{margin:0;padding-left:20px}footer li{margin-block:4px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="dog" viewBox="0 0 120 110">
+ <path d="M30 110c0-22 12-32 30-32s30 10 30 32z" fill="#c4843a"/><path d="M48 110c0-14 4-24 12-24s12 10 12 24z" fill="#f6e6cf"/>
+ <path d="M37 24C20 22 8 40 7 62c-1 17 7 27 16 25 10-2 13-14 15-30z" fill="#96591f"/><path d="M83 24c17-2 29 16 30 38 1 17-7 27-16 25-10-2-13-14-15-30z" fill="#96591f"/>
+ <path d="M11 66c3 4 3 9 1 14m9-17c4 6 3 13 0 19m88-16c-3 4-3 9-1 14m-9-17c-4 6-3 13 0 19" fill="none" stroke="#7a4514" stroke-width="2.5" stroke-linecap="round"/>
+ <path d="M33 42C33 20 44 10 60 10s27 10 27 32v14c0 18-12 30-27 30S33 74 33 56z" fill="#c4843a"/><path d="M53 12c4-2 10-2 14 0-2 14-1 24 3 34H50c4-10 5-20 3-34z" fill="#f6e6cf"/>
+ <ellipse cx="60" cy="66" rx="20" ry="17" fill="#f6e6cf"/><path d="M50 55c0-5 5-7 10-7s10 2 10 7-5 9-10 9-10-4-10-9z" fill="#221712"/><path d="M54 52c2-2 5-2 7-1" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".6"/>
+ <path d="M60 64v6m-11 2c3 6 11 6 11-2 0 8 8 8 11 2" fill="none" stroke="#221712" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="44" cy="42" r="5.5" fill="#221712"/><circle cx="76" cy="42" r="5.5" fill="#221712"/><circle cx="46" cy="40" r="1.8" fill="#fff"/><circle cx="78" cy="40" r="1.8" fill="#fff"/>
+</symbol>
+<symbol id="cat" viewBox="0 0 120 110">
+ <path d="M28 110c0-20 12-30 32-30s32 10 32 30z" fill="#2f333b"/><path d="M48 110c0-12 4-22 12-22s12 10 12 22z" fill="#f3f1ec"/>
+ <path d="M22 50 21 12c0-4 4-5 7-2l24 20z" fill="#2f333b"/><path d="M98 50l1-38c0-4-4-5-7-2L68 30z" fill="#2f333b"/><path d="m28 36-1-16 13 11zM92 36l1-16-13 11z" fill="#d98f8f"/>
+ <path d="M60 24c24 0 40 13 40 32S83 88 60 88 20 75 20 56s16-32 40-32z" fill="#2f333b"/>
+ <path d="M60 27v12M50 29l2 9m18-9-2 9" stroke="#555b66" stroke-width="4" stroke-linecap="round"/>
+ <path d="M60 62c12 0 19 6 19 13S70 87 60 87s-19-5-19-12 7-13 19-13z" fill="#f3f1ec"/>
+ <ellipse cx="42" cy="54" rx="9" ry="8" fill="#b9d15a"/><ellipse cx="78" cy="54" rx="9" ry="8" fill="#b9d15a"/><ellipse cx="42" cy="54" rx="3.2" ry="7" fill="#14161a"/><ellipse cx="78" cy="54" rx="3.2" ry="7" fill="#14161a"/><circle cx="44" cy="51" r="1.7" fill="#fff"/><circle cx="80" cy="51" r="1.7" fill="#fff"/>
+ <path d="M55 66h10l-5 6z" fill="#d98f8f"/><path d="M60 72v3m-8 1c2 4 8 4 8-1 0 5 6 5 8 1" fill="none" stroke="#2f333b" stroke-width="2.2" stroke-linecap="round"/>
+ <path d="M34 72 10 68m24 9L11 80m75-8 24-4m-24 9 23 3" stroke="#f3f1ec" stroke-width="1.8" stroke-linecap="round"/>
+</symbol>
+<symbol id="hen" viewBox="0 0 120 110">
+ <path d="M50 92v13m-7 3 7-4 7 4m6-16v13m-7 3 7-4 7 4" stroke="#dd7a16" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+ <path d="M8 30c8-8 20-4 26 10 8 10 22 8 30-2l12-24c10-6 22 2 22 14 0 10-4 18-4 30 0 24-16 38-38 38S16 80 12 58C10 46 4 38 8 30z" fill="#fffaf0"/>
+ <path d="M8 30c8-8 20-4 26 10l-8 4C20 36 14 32 8 30zM12 58c6 26 24 34 44 34 12 0 22-4 29-12-20 8-52 4-73-22z" fill="#e6d9bf"/>
+ <path d="M34 54c10-6 26-4 36 4-4 14-14 20-24 18-8-2-12-10-12-22z" fill="#e6d9bf"/><path d="M44 62c4 5 10 7 17 6m-14 2c3 3 7 4 11 4" stroke="#bfae8c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+ <path d="M70 34c8 6 18 6 26 0l-1 14c-8 6-20 4-27-4z" fill="#33302c"/><path d="M72 36l2 7m6-5 1 8m7-8v8m6-9-1 7" stroke="#fffaf0" stroke-width="2" stroke-linecap="round"/>
+ <path d="M72 18c-2-8 4-12 8-7 1-7 8-8 10-1 5-4 10 1 7 8-6-4-18-5-25 0z" fill="#d93025"/><path d="M97 24l14 5-14 5z" fill="#dd7a16"/><path d="M94 34c5 0 6 5 4 10-2 4-7 3-7-2 0-3 1-6 3-8z" fill="#d93025"/>
+ <circle cx="87" cy="25" r="3.4" fill="#1d1a16"/><circle cx="88" cy="24" r="1.1" fill="#fff"/>
+</symbol>
+<symbol id="tort" viewBox="0 0 120 110">
+ <path d="M88 84c4-14 8-24 14-28 8-5 16 0 16 9 0 7-6 10-11 12-4 4-6 9-9 13z" fill="#97925a"/><circle cx="108" cy="62" r="3" fill="#1d1a16"/><circle cx="109" cy="61" r="1" fill="#fff"/><path d="M110 70c3 1 5 0 7-2" stroke="#5e5a30" stroke-width="2" fill="none" stroke-linecap="round"/>
+ <path d="M16 86h20v16c0 4-3 6-8 6s-10-2-10-6zM64 86h20l2 16c0 4-4 6-9 6s-10-2-10-6z" fill="#97925a"/><path d="M20 105v-3m6 4v-3m45 2v-3m6 4v-3" stroke="#5e5a30" stroke-width="2.4" stroke-linecap="round"/><path d="M6 88c-4 2-6 6-5 9l10-5z" fill="#97925a"/>
+ <path d="M4 84c0-34 20-54 46-54s46 20 46 54z" fill="#cfa73a"/>
+ <path d="M37 40h26l8 18-21 12-21-12z" fill="#4a3b16"/><path d="M42 45h16l5 11-13 8-13-8z" fill="#cfa73a"/>
+ <path d="M32 42 24 58 8 68c4-12 12-21 24-26zM68 42l8 16 16 10c-4-12-12-21-24-26zM27 63l20 12v9H12l-3-9zM73 63 53 75v9h35l3-9z" fill="#4a3b16"/><path d="M27 70l13 8H20zM73 70l-13 8h20z" fill="#cfa73a"/>
+ <path d="M2 82h96c3 0 4 8 0 8H2c-4 0-3-8 0-8z" fill="#6b5620"/>
+</symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6"/></symbol><symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+</defs></svg>
+<div id="hero"><div class="wrap"><h1>Who can have this?</h1><div id="line" aria-hidden="true"></div></div></div>
+<div id="find"><form class="wrap" id="form"><div style="position:relative"><input id="q" aria-label="Food or plant" placeholder="Type a food, like grapes" autocomplete="off" autocapitalize="off" enterkeyhint="search"><button type="button" id="x" aria-label="Clear" hidden>×</button></div></form></div>
+<section id="answer" aria-live="polite" hidden></section>
+<main class="wrap">
+  <div id="tabs" role="group" aria-label="Kinds of food"></div>
+  <h2 id="more" hidden></h2>
+  <p id="none" hidden></p>
+  <table id="chart"></table>
+  <div id="key" aria-hidden="true"></div>
+  <footer>
+    <p>Only show</p><div id="mine" role="group" aria-label="Animals to show"></div>
+    <p>These are answers for the odd treat, not a diet, and this isn’t a vet. If an animal is ill, young or on medication, ask yours first. Tortoise answers are for Hermann’s and other Mediterranean tortoises.</p>
+    <p>Every yes links to where it came from: vets, animal charities, and a few pet and smallholding sites. Where they disagreed, this gives the more cautious answer. A no without a link is a precaution. “Not checked” means nothing was found, so treat it as a no.</p>
+    <details><summary>All the sources</summary><ul id="sources"></ul><p>Read in December 2026. This is a personal project, not made by or connected with any of them.</p></details>
+  </footer>
+</main>
+<script id="data">
+// Where each answer comes from. All read on 24 December 2026
+const SOURCES={
+dt:["Dogs Trust","https://www.dogstrust.org.uk/dog-advice/health-wellbeing/at-home/toxic-foods"],
+bx:["Blue Cross","https://www.bluecross.org.uk/pet-advice/can-dogs-eat-apples"],
+rs:["RSPCA","https://www.rspca.org.uk/adviceandwelfare/seasonal/christmas/calm"],
+wh:["Which? and Blue Cross","https://www.which.co.uk/news/article/christmas-foods-to-never-feed-your-pet-and-winter-hazards-anzd66T9PmeX"],
+vn:["Vets Now","https://www.vets-now.com/?p=39052"],
+vf:["Vets Now","https://www.vets-now.com/pet-care-advice/foods-poisonous-to-dogs/"],
+pd:["PDSA","https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/puppies-dogs/your-dogs-diet"],
+kc:["The Kennel Club","https://thekennelclub.org.uk/health-and-dog-care/health/health-and-care/a-z-of-health-and-care-issues/poisonous-food"],
+pf:["Petco","https://www.petco.com/pet-education/dog/food-nutrition/fruits-and-vegetables-dogs-can-and-cant-eat"],
+cf:["Countryfile","https://www.countryfile.com/pets/what-human-foods-are-safe-for-dogs"],
+cp:["Cats Protection","https://www.cats.org.uk/help-and-advice/diet/cats-and-human-foods"],
+pu:["Purina","https://www.purina.com/cats/understanding-cat-food/can-i-feed-my-cat-table-scraps"],
+pz:["Purina","https://www.purina.co.nz/care-and-advice/cat/feeding-and-nutrition/human-foods-for-cats"],
+cw:["Chewy","https://www.chewy.com/education/cat/food-and-nutrition/what-can-cats-not-eat"],
+pk:["Petco","https://www.petco.com/content/content-hub/home/articlePages/food-nutrition/what-human-food-can-cats-eat.html"],
+pp:["PetPlace","https://www.petplace.com/article/cats/pet-health/cat-health/cat-diet-nutrition/the-ultimate-guide-to-what-cats-cant-eat"],
+ad:["Adopt a Pet","https://www.adoptapet.com/blog/nutrition/human-foods-safe-for-cats"],
+law:["Royal Veterinary College","https://rvc.ac.uk/Media/Default/Beaumont%20Sainsbury%20Animal%20Hospital/EXOTICS/Animal%20Care%20Factsheets/Chicken%20caresheet%20Dec%202024%20vb.pdf"],
+ts:["Trading Standards","https://www.worcestershirets.gov.uk/news/apha-warning.aspx"],
+ra:["RSPCA Australia","https://kids.rspca.org.au/animal-care/chickens/freedom-from-hunger-and-thirst"],
+rq:["RSPCA Queensland","https://www.rspcaqld.org.au/blog/pet-care/how-to-care-for-chickens"],
+om:["Omlet","https://www.omlet.co.uk/guide/chickens/chicken_care/poisonous_plants_and_food"],
+ph:["Petco","https://www.petco.com/pet-education/backyard-farm/chicken/what-can-chickens-eat"],
+fl:["Flyte so Fancy","https://www.flytesofancy.co.uk/blogs/information-centre/what-should-i-avoid-feeding-my-chickens"],
+fe:["Fresh Eggs Daily","https://www.fresheggsdaily.blog/2013/02/toxic-treats-what-not-to-feed-your.html?m=1"],
+ha:["Heritage Acres","https://www.heritageacresmarket.com/what-chickens-can-and-cant-eat/"],
+hc:["Homestead and Chill","https://homesteadandchill.com/what-can-chickens-eat-healthy-treat-ideas-toxic-list/"],
+li:["Low Impact","https://lowimpact.org/posts/whats-wrong-with-feeding-food-waste-to-chickens-and-other-livestock"],
+cy:["Chewy","https://www.chewy.com/education/farm-animal/chicken/what-do-chickens-eat"],
+rt:["Royal Veterinary College","https://www.rvc.ac.uk/Media/Default/small-animal/documents/Mediterranean-tortoise-care%20-%20UPDATED-1.pdf"],
+tc:["Tortoise Club","https://www.tortoiseclub.org/s/3_HEALTHY_TORTOISE_FOOD_23.pdf"],
+ed:["ExoticDirect","https://www.exoticdirect.co.uk/news/tortoise-food-and-diet-advice"],
+tt:["Tortoise Trust","https://www.tortoisetrust.org/enews/"],
+bp:["Blackpool Reptiles","https://blackpoolreptiles.co.uk/our-hermanns-tortoise-care-sheet/"],
+ct:["Chewy","https://www.chewy.com/education/reptile-and-amphibian/turtle-and-tortoise/how-to-choose-the-best-tortoise-food"]};
+
+// Each answer is [verdict, why, sources]. y yes, s a little, k fine for hens but not via the kitchen,
+// n no, ! poisonous or dangerous. null means nobody's checked it. A yes always needs a source.
+// A "no" with no source is a precaution
+const y=(why="",src)=>["y",why,src],s=(why="",src)=>["s",why,src],k=(why="",src)=>["k",why,src],n=(why="",src="")=>["n",why,src],x=(why="",src="")=>["!",why,src];
+const LAW=n("UK law bans feeding hens anything from your kitchen, pet hens included.","law,ts");
+const FRUIT=n("Fruit is too sugary for a Mediterranean tortoise.","tc,ed");
+const JUNK=n("Meat, dairy, bread and cake are bad for tortoises. They need weeds and leaves.","tc");
+const NOTFOOD=n("Not tortoise food. They need weeds and leaves.");
+const NOW="Now and then, not every day.";
+
+// name | other words for it | group | dog | cat | hens | tortoise
+const FOODS=[
+["Turkey","roast turkey,turkey breast,turkey crown","Christmas",y("Plain, no skin or bones.","rs,wh,vn"),s("Plain, no skin or bones.","rs,wh"),LAW,JUNK],
+["Pigs in blankets","pig in blanket","Christmas",n("Very salty and fatty.","rs"),n("Very salty and fatty.","rs"),LAW,JUNK],
+["Stuffing","sage and onion stuffing","Christmas",x("Nearly always has onion in, and it’s very salty.","rs,vn"),x("Nearly always has onion in, and it’s very salty.","rs"),LAW,NOTFOOD],
+["Gravy","gravy granules,onion gravy","Christmas",n("Salty, fatty and often made with onion.","rs,dt,vn"),n("Salty, fatty and often made with onion.","rs"),LAW,NOTFOOD],
+["Bread sauce","","Christmas",x("Made with onion and often garlic.","rs"),x("Made with onion and often garlic.","rs"),LAW,JUNK],
+["Cranberry sauce","","Christmas",n("The RSPCA says it’s unsuitable for pets.","rs"),n("The RSPCA says it’s unsuitable for pets.","rs"),LAW,FRUIT],
+["Mint sauce","","Christmas",n("The RSPCA says it’s unsuitable for pets.","rs"),n("The RSPCA says it’s unsuitable for pets.","rs"),LAW,NOTFOOD],
+["Apple sauce","","Christmas",s("Only if it’s unsweetened.","rs"),n("Not suitable for cats.","rs"),LAW,FRUIT],
+["Christmas pudding, cake and mince pies","xmas pudding,christmas pudding,christmas cake,mince pie,mince pies,mincemeat","Christmas",x("The dried fruit can cause kidney failure.","rs,kc,vn"),x("The dried fruit can cause kidney failure.","rs"),LAW,JUNK],
+["Holly, mistletoe and poinsettia","holly,holly berries,mistletoe,poinsettia,christmas plants","Christmas",n("Can make them sick."),n("Can make them sick."),n("Best kept away from hens."),n("Best kept away from tortoises.")],
+
+["Apple","apples,apple core","Fruit",y("Without the core or pips.","dt,bx"),s("Peeled flesh only. No core or pips.","pk"),k("Take the pips out.","om,ph"),s("A rare treat at most.","rt")],
+["Apricot","apricots","Fruit",y("Without the stone.","dt"),null,k("Take the stone out.","fe"),FRUIT],
+["Avocado","avocados,avo,guacamole","Fruit",x("Every part has persin in it, which is poisonous to dogs.","dt"),x("Has persin in it, and a lot of fat.","cp"),x("Has persin in it, which can stop a hen’s heart.","om,ra"),x("On the harmful list for tortoises.","ed")],
+["Banana","bananas","Fruit",y("","dt"),null,k("","ra"),FRUIT],
+["Blackberries","blackberry,brambles","Fruit",y("","dt"),null,k("","ph"),n("Not the fruit, but young bramble leaves are fine.","tc")],
+["Blueberries","blueberry","Fruit",y("","dt"),null,k("","hc,ph"),FRUIT],
+["Cherries","cherry","Fruit",n("Not worth the risk. The stones are dangerous.","pf"),null,k("Take the stones out.","fe"),FRUIT],
+["Cranberries","cranberry","Fruit",s("Plain ones, not the sauce.","pf"),null,k("","ph"),FRUIT],
+["Grapes","grape,grape juice","Fruit",x("Can cause kidney failure. No amount is known to be safe.","dt,bx,rs"),x("Can cause kidney failure.","cp,rs"),k("","hc"),s("A rare treat at most.","rt")],
+["Kiwi","kiwis,kiwi fruit","Fruit",s("","pf"),null,k("","ha"),FRUIT],
+["Lemon, lime and grapefruit","lemon,lemons,lime,limes,grapefruit","Fruit",n("Not recommended for dogs.","pf"),n("Citrus can make cats ill.","cw"),n("Citrus is on the avoid list for hens.","ra,rq"),n("Citrus is on the avoid list for tortoises.","ed")],
+["Mango","mangoes,mangos","Fruit",y("Without the stone.","pf"),null,k("","ha"),FRUIT],
+["Melon and watermelon","melon,melons,watermelon,honeydew,cantaloupe,galia","Fruit",y("No rind or seeds.","dt,pf"),s("Flesh only.","ad"),k("Watermelon’s the one on the safe list.","ra,ph"),FRUIT],
+["Orange and satsuma","orange,oranges,satsuma,satsumas,clementine,clementines,tangerine,easy peeler,mandarin,orange peel","Fruit",s("A segment or two. Never the peel.","bx"),n("Citrus can make cats ill.","cw"),n("Citrus is on the avoid list for hens.","ra,rq"),n("Citrus is on the avoid list for tortoises.","ed")],
+["Peach and nectarine","peach,peaches,nectarine,nectarines","Fruit",s("Flesh only. The stone is dangerous.","pf"),null,k("Take the stone out.","fe"),FRUIT],
+["Pear","pears","Fruit",y("Without the core or pips.","pf"),null,k("Take the pips out.","fe"),s("A rare treat at most.","rt")],
+["Pineapple","pineapples","Fruit",y("","dt"),null,null,FRUIT],
+["Plum","plums,damson","Fruit",s("Flesh only. The stone is dangerous.","pf"),null,k("Take the stone out.","fe"),FRUIT],
+["Raisins, sultanas and currants","raisin,raisins,sultana,sultanas,currant,currants,dried fruit,trail mix","Fruit",x("Can cause kidney failure, even in small amounts.","dt,bx,rs"),x("Can cause kidney failure, even in small amounts.","cp,rs"),LAW,FRUIT],
+["Raspberries","raspberry","Fruit",y("","pf"),null,k("","ph"),FRUIT],
+["Rhubarb","rhubarb leaves","Fruit",n("The leaves are poisonous, so keep them off all of it."),n("The leaves are poisonous, so keep them off all of it."),x("Full of oxalic acid, which can kill hens.","fl,ra"),n("Full of oxalic acid.")],
+["Strawberries","strawberry","Fruit",y("","dt,bx"),null,k("","ra"),s("A rare treat at most.","rt,ed")],
+
+["Aubergine","aubergines,eggplant","Veg",y("Cooked and plain.","dt"),null,n("Raw aubergine has solanine in it, like green potatoes.","om"),null],
+["Beans, dried or raw","dried beans,raw beans,kidney beans,red kidney beans,raw kidney beans","Veg",x("Poisonous until they’ve been boiled properly.","bx"),n("Poisonous until they’ve been boiled properly."),x("Raw dried beans are poisonous to hens.","om,rq"),n("Beans are on the junk food list for tortoises.","tc")],
+["Beetroot","beetroots","Veg",y("Plain, not pickled.","dt"),null,null,n("Root veg doesn’t suit Mediterranean tortoises.","tt")],
+["Broccoli","tenderstem","Veg",y("Boiled or steamed.","rs,dt"),s("Boiled or steamed.","rs,cp"),k("","ph"),s(NOW,"rt")],
+["Brussels sprouts","sprout,sprouts,brussel sprouts,brussels","Veg",y("Cooked until soft. Expect wind.","rs,vn"),s("Cooked until soft.","rs,wh"),null,s(NOW,"rt")],
+["Cabbage","red cabbage,savoy cabbage,spring greens","Veg",s("Small amounts, cooked.","bx,rs"),s("Cooked.","rs"),k("","ra,ph"),s(NOW,"rt")],
+["Carrot","carrots,carrot tops,carrot peelings","Veg",y("Raw or cooked.","dt,bx,rs"),s("Chopped small or cooked soft.","rs,cp"),k("","ph"),n("Not the root, but the leafy tops are fine now and then.","tt,rt")],
+["Cauliflower","cauli,cauliflower leaves","Veg",y("Cooked, in small pieces.","rs,dt"),s("Cooked, in small pieces.","rs"),k("The leaves are a good one.","li"),s(NOW,"rt")],
+["Celery","celery sticks","Veg",y("Chopped up, because it’s stringy.","dt"),s("Chopped small.","pp"),n("On the avoid list for hens.","ra"),n("Sources disagree, so leave it.")],
+["Corn on the cob","corn cob,sweetcorn cob,cob","Veg",x("The cob can block their gut.","dt,wh"),x("The cob can block their gut.","wh"),k("","ph"),n("Corn doesn’t suit tortoises.","ed,tc")],
+["Cucumber","cucumbers","Veg",y("","dt"),null,k("","ph,hc"),s("A rare treat. It’s mostly water.","rt,tc")],
+["Garlic","garlic powder,garlic cloves,garlic butter,garlic salt","Veg",x("Damages red blood cells, raw or cooked.","dt,bx,rs"),x("Damages red blood cells, raw or cooked.","cp,rs"),n("On the avoid list for hens.","ra,rq"),n("Not tortoise food.")],
+["Green beans","green bean,runner beans,french beans,fine beans","Veg",y("Plain, and better cooked.","bx,rs,wh"),s("Plain.","rs,wh"),null,s(NOW,"rt")],
+["Kale","curly kale,cavolo nero","Veg",null,null,k("","ra,ph"),s(NOW,"bp")],
+["Leeks and chives","leek,leeks,chives","Veg",x("Same family as onion. Damages red blood cells.","dt,bx,rs"),x("Same family as onion. Damages red blood cells.","cp,rs"),n("Same family as onion, so leave them."),n("Not tortoise food.")],
+["Lettuce","salad,salad leaves,bagged salad,iceberg,iceberg lettuce,little gem,romaine","Veg",null,null,k("Go easy on iceberg, it gives them the runs.","ra,om"),s("Now and then. There’s not much goodness in it.","rt,ed")],
+["Mushrooms, shop-bought","mushroom,mushrooms,button mushrooms","Veg",s("Cooked and plain.","bx"),null,null,null],
+["Onion","onions,red onion,red onions,spring onion,spring onions,shallot,shallots,onion powder,onion rings,fried onions,onion bhaji","Veg",x("Damages red blood cells, raw or cooked.","dt,bx,rs"),x("Damages red blood cells, raw or cooked.","cp,rs"),x("Can cause anaemia, and even kill hens in large amounts.","om,ra"),n("Not tortoise food.")],
+["Parsley and coriander","parsley,coriander,fresh herbs","Veg",null,null,n("Sources disagree on parsley, so leave it.","ra"),y("","rt")],
+["Parsnip","parsnips","Veg",y("Boiled and plain.","rs,wh,vn"),s("Boiled and plain.","rs,wh"),n("On the avoid list for hens.","ra"),s("A rare treat at most.","rt")],
+["Peas","pea,frozen peas,garden peas,petit pois,mangetout,sugar snaps","Veg",y("Frozen or steamed.","dt,bx,rs"),s("A few, plain.","rs,cp"),k("","ph"),s(NOW,"rt")],
+["Potato, cooked","potato,potatoes,mash,mashed potato,boiled potato,baked potato,jacket potato,new potatoes","Veg",y("Boiled, mashed or baked, and plain.","bx,rs,vn"),s("Boiled or mashed, and plain.","rs"),LAW,n("Not tortoise food.")],
+["Potato, raw or green","raw potato,green potato,potato peelings,potato peel,potato skins,sprouting potato","Veg",x("Has solanine in it, which is poisonous.","bx,pd,vn"),n("Has solanine in it, which is poisonous."),x("Has solanine in it, which is poisonous.","om,rq,ph"),n("Has solanine in it, which is poisonous.")],
+["Pumpkin","pumpkins","Veg",s("Cooked and plain. Too much gives them the runs.","cf,pf"),null,k("","ha"),s(NOW,"rt")],
+["Spinach","baby spinach","Veg",s("","cf"),s("","cp"),k("","ra,ph"),s(NOW,"rt")],
+["Swede","neeps","Veg",y("Cooked and plain.","rs,vn"),s("Cooked and plain.","rs"),null,n("Root veg doesn’t suit Mediterranean tortoises.","tt")],
+["Sweet potato","sweet potatoes","Veg",s("Small amounts, boiled or steamed.","bx"),null,k("","ph"),n("Root veg doesn’t suit Mediterranean tortoises.","tt")],
+["Sweetcorn","corn,tinned sweetcorn,corn kernels","Veg",y("Off the cob only.","dt,pd"),s("Off the cob.","cp"),k("","ph"),n("Corn doesn’t suit tortoises.","ed,tc")],
+["Tomato, ripe","tomato,tomatoes,cherry tomato,cherry tomatoes,plum tomato","Veg",y("Ripe ones only, no leaves or stalks.","dt,bx"),null,k("Ripe ones only.","ph,hc"),s("A rare treat at most.","rt,tc")],
+["Tomato, green, or the plant","green tomato,green tomatoes,unripe tomato,tomato plant,tomato leaves","Veg",x("Has solanine in it, which is poisonous.","bx"),n("Has solanine in it, which is poisonous."),x("Has solanine in it, which is poisonous.","om"),n("Has solanine in it, which is poisonous.")],
+["Watercress and rocket","watercress,rocket","Veg",null,null,null,y("Watercress any time, rocket now and then.","rt")],
+
+["Bacon","rasher,rashers,streaky bacon,lardons,pancetta","Meat, fish and eggs",n("Fatty and very salty.","rs"),n("Fatty and very salty.","rs"),LAW,JUNK],
+["Beef","roast beef,steak,mince,beef mince,burger","Meat, fish and eggs",s("Cooked, lean and plain. No bones or gravy.","pd"),s("Cooked, lean and plain.","pu"),LAW,JUNK],
+["Bones, cooked","bone,bones,turkey carcass,chicken bones,lamb bone,ham bone,drumstick","Meat, fish and eggs",x("They splinter, and can choke them or pierce the gut.","dt,rs,vn"),x("They splinter, and can choke them or pierce the gut.","rs"),LAW,JUNK],
+["Chicken","roast chicken,chicken breast,cooked chicken","Meat, fish and eggs",y("Cooked and plain, no skin or bones.","dt,rs,vn"),s("Cooked and plain, no skin or bones.","cp,rs"),LAW,JUNK],
+["Egg","eggs,boiled egg,scrambled egg,fried egg,omelette,raw egg","Meat, fish and eggs",y("Cooked and plain.","dt"),s("Always cooked.","pz,cp"),LAW,JUNK],
+["Ham and gammon","ham,gammon,sliced ham,parma ham","Meat, fish and eggs",s("A sliver at most. It’s very salty.","pd"),n("Too salty."),LAW,JUNK],
+["Lamb","roast lamb,lamb chop","Meat, fish and eggs",s("Cooked, lean and plain, no bones.","wh"),s("Cooked, lean and plain, no bones.","wh"),LAW,JUNK],
+["Pork and crackling","pork,roast pork,crackling,pork scratchings","Meat, fish and eggs",n("On the Vets Now “never” list.","vn"),n("Too fatty and salty."),LAW,JUNK],
+["Prawns","prawn,shrimp","Meat, fish and eggs",s("Cooked, peeled and plain.","dt"),null,LAW,JUNK],
+["Quorn, plain","quorn","Meat, fish and eggs",s("Plain pieces only.","dt"),null,LAW,NOTFOOD],
+["Raw meat","raw chicken,raw mince,raw beef,raw fish","Meat, fish and eggs",n("Can carry harmful bacteria."),n("Can carry harmful bacteria and parasites.","cp"),LAW,JUNK],
+["Salmon","smoked salmon","Meat, fish and eggs",y("Cooked and plain, no bones. Smoked is too salty.","rs,wh"),s("Cooked and plain, no bones.","rs,cp"),LAW,JUNK],
+["Sausages","sausage,hot dog,hot dogs,chipolata,chipolatas,frankfurter,sausage roll,sausage rolls,salami,pepperoni,chorizo","Meat, fish and eggs",n("Fatty and salty, and often made with onion or garlic.","rs"),n("Fatty and salty, and often made with onion or garlic.","rs"),LAW,JUNK],
+["Tuna, tinned","tuna,tinned tuna","Meat, fish and eggs",s("Drained, now and then.","dt"),s("Now and then. It’s salty and can have mercury in.","cp"),LAW,JUNK],
+
+["Blue cheese","stilton,roquefort,gorgonzola,danish blue","Dairy",x("The mould can cause tremors and fits.","rs,vn,wh"),x("The mould can cause tremors and fits.","rs"),LAW,JUNK],
+["Cheese","cheddar,mozzarella,parmesan,babybel,halloumi,feta,grated cheese","Dairy",s("A small cube. Never blue cheese.","dt"),n("Most cats can’t digest dairy.","cp,rs"),LAW,JUNK],
+["Milk, cream and ice cream","milk,cream,double cream,ice cream,custard","Dairy",n("Most dogs struggle to digest it.","rs"),n("Most cats can’t digest dairy.","cp,rs"),LAW,JUNK],
+["Yoghurt, plain","yogurt,yoghurt,greek yoghurt,greek yogurt","Dairy",s("Plain Greek, with no sweetener in it.","dt"),n("Most cats can’t digest dairy.","cp,rs"),LAW,JUNK],
+
+["Alcohol","beer,wine,lager,cider,prosecco,champagne,gin,vodka,whisky,sherry,baileys,mulled wine,brandy butter,sherry trifle","Cupboard",x("Even a little can poison them.","dt,rs"),x("Even a little can poison them.","cp,rs"),x("Even a little can poison them."),n("Not tortoise food.")],
+["Anything mouldy","mould,mouldy,mouldy bread,mouldy cheese,gone off,compost","Cupboard",x("Mould can cause tremors and fits.","rs"),x("Mould can cause tremors and fits.","rs"),x("Can kill hens.","om"),n("Never worth the risk.")],
+["Biscuits and cake","biscuit,biscuits,cake,digestive,cookie,cookies,sponge,flapjack","Cupboard",n("Sugary, and plenty have chocolate or raisins in."),n("Sugary, and plenty have chocolate or raisins in."),LAW,JUNK],
+["Bread","toast,crusts,sliced bread,bread roll,wrap,pitta","Cupboard",s("A plain piece, white or brown.","dt"),null,LAW,JUNK],
+["Cat food","cat biscuits,cat treats","Cupboard",s("Won’t hurt now and then.","dt"),y("That’s the idea.","cp"),n("On the avoid list for hens.","fl"),n("Far too much protein for a tortoise.","ct")],
+["Chocolate","chocolates,chocolate cake,brownie,brownies,hot chocolate,cocoa,nutella,advent calendar,selection box,yule log","Cupboard",x("Has theobromine in it. The darker the chocolate, the worse it is.","dt,kc,rs"),x("Has theobromine in it. A couple of grams can do real damage.","cp,rs"),x("Has theobromine in it, which is poisonous to birds.","ph,ra,om"),NOTFOOD],
+["Coffee and tea","coffee,tea,tea bag,tea bags,coffee grounds,espresso,energy drink,cola,coke","Cupboard",x("Caffeine is poisonous to dogs.","dt"),x("Caffeine is poisonous to cats.","cp"),x("Caffeine is harmful to hens.","ph"),NOTFOOD],
+["Crisps","crisp,pringles,doritos,tortilla chips","Cupboard",s("One or two plain ones. They’re very salty, and flavours often have onion in.","rs"),n("Very salty, and flavours often have onion in.","rs"),LAW,NOTFOOD],
+["Curry, Chinese and other leftovers","curry,takeaway,chinese,chinese takeaway,korma,chilli,chilli con carne,bolognese,spaghetti bolognese,spag bol,lasagne,stew,casserole,soup,kebab,fajitas,leftovers","Cupboard",x("Nearly all of it has onion or garlic in.","vf,kc"),x("Nearly all of it has onion or garlic in.","cp,rs"),LAW,NOTFOOD],
+["Dough, raw","dough,bread dough,pizza dough,yeast","Cupboard",x("It swells up and makes alcohol inside them.","dt"),x("It swells up and makes alcohol inside them.","cp"),LAW,JUNK],
+["Fruit cake, malt loaf and hot cross buns","fruit cake,malt loaf,hot cross bun,hot cross buns,scone,scones,panettone,stollen,teacake,teacakes","Cupboard",x("The dried fruit can cause kidney failure.","dt,kc"),x("The dried fruit can cause kidney failure.","rs"),LAW,JUNK],
+["Garlic bread","","Cupboard",x("Garlic damages red blood cells.","dt,rs"),x("Garlic damages red blood cells.","cp,rs"),LAW,JUNK],
+["Marmite and stock cubes","marmite,stock,stock cube,stock cubes,oxo,bovril","Cupboard",n("Far too salty, and stock often has onion in.","dt"),n("Far too salty, and stock often has onion in."),LAW,NOTFOOD],
+["Nutmeg","eggnog","Cupboard",x("Has myristicin in it, which is toxic to dogs.","wh,rs"),x("Has myristicin in it, which is toxic to cats.","wh,rs"),LAW,NOTFOOD],
+["Nuts, macadamia","macadamia,macadamias,macadamia nuts","Cupboard",x("Even a few can make them very ill.","dt,rs,wh"),x("Toxic to cats as well as dogs.","rs,cp"),LAW,NOTFOOD],
+["Nuts, walnuts and mixed","nuts,nut,walnut,walnuts,almond,almonds,mixed nuts,pecan,pecans,brazil nuts,cashew,cashews,pistachio,pistachios","Cupboard",n("Too fatty, and mixed bags can hide macadamias.","rs,wh"),n("Too fatty for cats.","cp,rs"),LAW,NOTFOOD],
+["Pasta and noodles","pasta,spaghetti,noodles,macaroni,penne","Cupboard",s("Plain, with no sauce.","dt"),null,LAW,NOTFOOD],
+["Peanut butter","nut butter","Cupboard",s("Only if the label has no xylitol (E967).","dt"),n("Too fatty, and some has xylitol in.","cp,rs"),LAW,NOTFOOD],
+["Peanuts","peanut,monkey nuts","Cupboard",s("A few, plain and unsalted.","dt"),n("Nuts are too fatty for cats.","cp"),LAW,NOTFOOD],
+["Pizza","pizza crust,leftover pizza","Cupboard",x("The sauce usually has onion and garlic in.","vf"),x("The sauce usually has onion and garlic in.","cp,rs"),LAW,JUNK],
+["Popcorn","","Cupboard",s("Plain only. No butter, salt or sugar.","dt"),null,LAW,NOTFOOD],
+["Roast potatoes and chips","roast potato,roast potatoes,roasties,chips,chip,oven chips,fries,wedges,hash browns","Cupboard",n("Too fatty. Plain boiled potato is fine.","bx"),n("Too fatty. A little plain boiled potato is fine.","rs"),LAW,NOTFOOD],
+["Sugar-free sweets and gum","chewing gum,gum,xylitol,e967,mints,sugar free,sugar free sweets,sweetener,toothpaste","Cupboard",x("Xylitol can crash their blood sugar and damage the liver.","dt,rs"),x("Xylitol is extremely toxic.","rs"),LAW,NOTFOOD],
+["Sweets","sweet,haribo,candy cane,boiled sweets,jelly babies,marshmallow,marshmallows","Cupboard",n("Sugary, and the sugar-free ones can kill.","rs"),n("Sugary, and the sugar-free ones can kill.","rs"),LAW,NOTFOOD],
+["Weetabix","","Cupboard",s("Original only, nothing with chocolate.","dt"),null,LAW,NOTFOOD],
+["Yorkshire pudding","yorkshire puddings,yorkshires","Cupboard",s("Plain, no gravy.","dt"),null,LAW,JUNK],
+
+["Bindweed","","Garden",null,null,null,y("","rt,tc,ed")],
+["Buttercup","buttercups","Garden",n("Can make them ill."),n("Can make them ill."),n("Best kept away from hens."),x("Harmful to tortoises.","ed")],
+["Chickweed","","Garden",null,null,y("","ra"),y("","rt,tc")],
+["Clover","","Garden",null,null,y("","ra"),y("","rt,tc,ed")],
+["Conkers","conker,horse chestnut","Garden",x("Poisonous, and can block the gut."),n("Poisonous."),x("Horse chestnut is poisonous to hens.","om"),n("Poisonous.")],
+["Daffodil","daffodils,daffodil bulbs","Garden",x("Poisonous, the bulbs most of all."),x("Poisonous, the bulbs most of all."),n("Best kept away from hens."),x("Harmful to tortoises.","ed")],
+["Dandelion","dandelions,dandelion leaves","Garden",null,null,null,y("One of the best things they can have.","rt,tc,ed")],
+["Dock leaves","dock,dock leaf","Garden",null,null,n("Curly dock is on the poisonous list for hens.","om"),y("","rt")],
+["Foxglove","foxgloves,digitalis","Garden",x("Poisonous. It affects the heart."),x("Poisonous. It affects the heart."),x("Poisonous to hens.","om"),x("Harmful to tortoises.","ed")],
+["Grass, growing","grass,lawn","Garden",null,y("Fine to nibble.","cp"),y("Fine to graze, but not mower clippings.","cy,rq"),y("Fine to graze, but not mower clippings.","rt")],
+["Hibiscus and mallow","hibiscus,mallow,lavatera","Garden",null,null,null,s("Leaves and flowers, now and then.","rt,tc")],
+["Ivy","","Garden",n("Can make them ill."),n("Can make them ill."),x("Poisonous to hens.","om"),n("Best kept away from tortoises.")],
+["Laburnum","laburnum seeds","Garden",x("Poisonous, the seeds most of all."),x("Poisonous, the seeds most of all."),x("Poisonous to hens, the seeds most of all.","om"),x("Poisonous, the seeds most of all.")],
+["Lawn mower clippings","grass clippings,cut grass","Garden",null,null,n("On the avoid list for hens.","rq"),n("Growing grass is fine, clippings aren’t.","rt")],
+["Lilies","lily,lily of the valley","Garden",n("Can make them ill, and lily of the valley is poisonous."),x("Every part can cause fatal kidney failure, even the pollen."),x("Lily of the valley is poisonous to hens.","om"),n("Best kept away from tortoises.")],
+["Mushrooms, wild","wild mushroom,wild mushrooms,toadstool,toadstools,fungi","Garden",x("Some are deadly, and they’re hard to tell apart.","bx"),x("Some are deadly, and they’re hard to tell apart."),x("Some are deadly, and they’re hard to tell apart."),x("Some are deadly, and they’re hard to tell apart.")],
+["Nasturtium","nasturtiums","Garden",null,null,y("","ra"),s("Leaves and flowers, now and then.","rt,tc")],
+["Plantain, the weed","plantain,ribwort,broadleaf plantain","Garden",null,null,null,y("","rt,tc,ed")],
+["Rhododendron and azalea","rhododendron,azalea","Garden",x("Poisonous."),x("Poisonous."),x("Poisonous to hens.","om"),x("Harmful to tortoises.","ed")],
+["Rose petals","rose,roses,rose leaves","Garden",null,null,y("As long as they’ve not been sprayed.","ph"),y("Leaves too, as long as they’ve not been sprayed.","tc")],
+["Sow thistle","milk thistle","Garden",null,null,null,y("","rt,tc,ed")],
+["Tulips and hyacinths","tulip,tulips,tulip bulbs,hyacinth,hyacinths","Garden",x("Poisonous, the bulbs most of all."),x("Poisonous, the bulbs most of all."),x("Poisonous to hens.","om"),x("The bulbs are harmful to tortoises.","ed")],
+["Yew","yew berries,yew hedge","Garden",x("Deadly, the leaves and seeds most of all."),x("Deadly, the leaves and seeds most of all."),x("Poisonous to hens.","om"),x("Deadly.")]
+].map(([name,also,group,...is])=>({name,also:also?also.split(","):[],group,is}));
+
+// the Christmas tab, in the order it reaches the plate
+const XMAS=["Turkey","Ham and gammon","Pigs in blankets","Stuffing","Brussels sprouts","Carrot","Parsnip","Peas","Cabbage","Potato, cooked","Roast potatoes and chips","Yorkshire pudding","Gravy","Bread sauce","Cranberry sauce","Bones, cooked","Christmas pudding, cake and mince pies","Milk, cream and ice cream","Blue cheese","Chocolate","Orange and satsuma","Nuts, walnuts and mixed","Nuts, macadamia","Alcohol","Salmon","Apple sauce","Mint sauce","Holly, mistletoe and poinsettia"].map(n=>FOODS.find(f=>f.name==n));
+
+// finding things
+const plain=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’']/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const typos=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=c}return p[b.length]};
+const alike=(a,b)=>b.startsWith(a)||a.length>4&&typos(a,b)<=(a.length>6?2:1);
+// best matches first. "exact" means the words typed are a name for that food
+function search(q){
+  q=plain(q);if(!q)return[];const w=q.split(" ");
+  const score=f=>{
+    const t=[f.name,...f.also].map(plain);if(t.includes(q))return 5;if(t[0].startsWith(q))return 4.5;if(t.some(x=>x.startsWith(q)))return 4;
+    const all=t.join(" ").split(" ");if(w.every(a=>all.some(b=>b.startsWith(a))))return 3;if(w.every(a=>all.some(b=>alike(a,b))))return 2;
+    return w.some(a=>a.length>3&&all.some(b=>alike(a,b)))?1:0};
+  const l=FOODS.map(f=>[f,score(f)]).filter(r=>r[1]),top=Math.max(0,...l.map(r=>r[1])),floor=top>2?3:top;
+  return l.filter(r=>r[1]>=floor).sort((a,b)=>b[1]-a[1]).map(([food,s])=>({food,exact:s==5}));
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const PETS=[["dog","Dog"],["cat","Cat"],["hen","Chickens"],["tort","Tortoise"]];
+const LOOK={y:["yes","Yes"],s:["some","A little"],k:["some","Not from the kitchen"],n:["no","No"],"!":["never","Never"],"?":["unk","Not checked"]};
+const MARK={y:'<svg><use href="#tick"/></svg>',n:'<svg><use href="#cross"/></svg>',s:"~",k:"~","!":"!","?":"?"};
+const FINE={dog:"Fine as a treat.",cat:"Fine as a treat.",hen:"Straight from the garden.",tort:"Good for them."};
+const DEC=new Date().getMonth()==11,rest=[...new Set(FOODS.map(f=>f.group))].filter(g=>g!="Christmas"),TABS=DEC?["Christmas",...rest]:[...rest,"Christmas"];
+const KEY="who-can-have-this";let off=[];try{off=JSON.parse(localStorage.getItem(KEY)||"[]")}catch{}
+let group=TABS[0],food=null,from=0;
+const pic=(p,b="0 0 120 110")=>`<svg viewBox="${b}"><use href="#${p}"/></svg>`,on=()=>PETS.map((p,i)=>[...p,i]).filter(p=>!off.includes(p[0]));
+const links=k=>{const l=[...new Map(k.split(",").map(s=>SOURCES[s]).map(s=>[s[0],s])).values()].map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`);return l.length>1?l.slice(0,-1).join(", ")+" and "+l.at(-1):l[0]};
+function band([p,name,i],f){
+  const a=f.is[i]||["?","No vet or charity page found for this one. Treat it as a no.",""],[v,why,src]=a,[c,word]=LOOK[v];
+  const text=v=="k"?(why?why+" ":"")+"Safe for hens straight from the garden or shop. Once it’s been in your kitchen, UK law says no.":why||(v=="s"?"Small amounts only.":FINE[p]);
+  return`<div class="band ${c}">${pic(p)}<div><h3>${name}</h3><strong>${word}</strong><p>${esc(text)}</p>${src?`<p class="src">From ${links(v=="k"?src+",law":src)}</p>`:v=="?"?"":'<p class="src">A precaution</p>'}</div></div>`}
+function draw(){
+  const q=$("q").value.trim(),l=on(),hits=q?search(q):[];
+  $("x").hidden=!q;$("hero").hidden=!!food;$("answer").hidden=!food;$("tabs").hidden=!!q;
+  if(food){
+    const bad=l.some(p=>food.is[p[2]]?.[0]=="!");
+    $("answer").innerHTML=`<div class="wrap"><h2>${esc(food.name)}</h2>${bad?`<div id="help">Already eaten some? Ring your vet now. If they’re shut, Animal PoisonLine is open 24 hours on <a href="tel:+441202509000">01202 509000</a>. There’s a charge.</div>`:""}</div><div id="bands">${l.map(p=>band(p,food)).join("")}</div>`}
+  const rows=q?hits.map(h=>h.food).filter(f=>f!=food):group=="Christmas"?XMAS:FOODS.filter(f=>f.group==group);
+  $("more").hidden=!q||!rows.length;$("more").textContent=food?"Similar":"Did you mean";
+  $("none").hidden=!q||!!food||!!rows.length;$("none").textContent="That’s not in here. Don’t guess: treat it as a no until you’ve asked your vet.";
+  $("tabs").innerHTML=TABS.map(t=>`<button data-tab="${esc(t)}" aria-pressed="${t==group}">${esc(t)}</button>`).join("");
+  $("chart").innerHTML=!rows.length?"":`<thead><tr><th></th>${l.map(p=>`<th class="c" scope="col" aria-label="${p[1]}">${pic(p[0])}</th>`).join("")}</tr></thead><tbody>${rows.map(f=>`<tr><th scope="row"><button data-food="${FOODS.indexOf(f)}">${esc(f.name)}</button></th>${l.map(p=>{const v=f.is[p[2]]?.[0]||"?";return`<td class="c"><span class="k ${LOOK[v][0]}" role="img" aria-label="${LOOK[v][1]}">${MARK[v]}</span></td>`}).join("")}</tr>`).join("")}</tbody>`;
+  $("key").hidden=!rows.length}
+// typing shows an answer straight away once it's clear what's meant
+function look(f){food=f;draw();scrollTo(0,0)}
+$("q").oninput=()=>{const h=search($("q").value);food=h[0]?.exact?h[0].food:h.length==1&&$("q").value.trim().length>2?h[0].food:null;draw();scrollTo(0,0)};
+$("form").onsubmit=e=>{e.preventDefault();$("q").blur();if(!food){const h=search($("q").value);if(h.length)look(h[0].food)}};
+$("x").onclick=()=>{$("q").value="";food=null;draw();scrollTo(0,from);if(!from)$("q").focus();from=0};
+$("tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(!b)return;const x=$("tabs").scrollLeft;group=b.dataset.tab;draw();$("tabs").scrollLeft=x};
+$("chart").onclick=e=>{const b=e.target.closest("[data-food]");if(!b)return;if(!$("q").value)from=scrollY;const f=FOODS[b.dataset.food];$("q").value=f.name;look(f)};
+function pets(){$("line").innerHTML=on().map(p=>pic(p[0])).join("");$("mine").innerHTML=PETS.map(([p,n])=>`<button data-pet="${p}" aria-pressed="${!off.includes(p)}">${pic(p)}${n}</button>`).join("")}
+$("mine").onclick=e=>{const b=e.target.closest("[data-pet]");if(!b)return;const p=b.dataset.pet;if(off.includes(p))off=off.filter(x=>x!=p);else if(off.length<3)off.push(p);try{localStorage.setItem(KEY,JSON.stringify(off))}catch{}pets();draw()};
+$("key").innerHTML=[["y","Yes"],["s","With limits"],["n","No"],["!","Never, it’s dangerous"],["?","Not checked"]].map(([v,t])=>`<span><i class="k ${LOOK[v][0]}" style="font-style:normal">${MARK[v]}</i>${t}</span>`).join("");
+$("sources").innerHTML=Object.values(SOURCES).map(([n,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("");
+pets();draw();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+}
+</script>
+</body>
+</html>

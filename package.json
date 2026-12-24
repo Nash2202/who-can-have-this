@@ -1,0 +1,5 @@
+{
+  "name": "who-can-have-this",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}
