@@ -6,6 +6,7 @@ Checks what food your pets can eat. Type a food and see whether the dog, cat, ch
 - Shows who to ring if they've already eaten something dangerous.
 - Hide any animals you haven't got.
 - Installs to the home screen and works with no signal.
+- Updates itself: it looks for a new version whenever it's opened and switches to it. If you're already in the middle of something, it asks first. The version date is at the bottom of the page.
 
 ## Where the answers come from
 
